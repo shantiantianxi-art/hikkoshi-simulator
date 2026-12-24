@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="出発県・到着県・引越し日・段ボールの数・大物家具・建物条件まで入れて、引越し費用の概算と内訳、「あと何円安くできるか」が分かる無料シミュレーター。">
+<link rel="icon" href="data:,">
+<title>引越し費用シミュレーター｜県・日付・大物家具まで入れて概算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17233b; --muted:#5d6a82; --accent:#ff5a2e; --accent-ink:#fff;
+    --teal:#0b8f8c; --sun:#ffb703; --card:#ffffff; --line:#dfe6f2;
+    --chip:#f2f6fd; --chip-on:#17233b; --track:#e8eef7;
+    --bg1:#e8f3ff; --bg2:#fff4e4; --bg3:#f6f8fc;
+    --shadow:0 14px 34px rgba(23,35,59,.10);
+    --bar-a:#ffb703; --bar-b:#ff5a2e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#eef2fa; --muted:#a7b3c9; --accent:#ff7a4d; --teal:#2ec4c0;
+      --sun:#ffc53d; --card:#16203a; --line:#2a3a5e; --chip:#1c2a4a;
+      --chip-on:#eef2fa; --track:#243354;
+      --bg1:#0d1730; --bg2:#1a1f3d; --bg3:#0b1226;
+      --shadow:0 14px 34px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Noto Sans JP",-apple-system,"Hiragino Sans",sans-serif;
+    background:linear-gradient(180deg,var(--bg1) 0,var(--bg2) 380px,var(--bg3) 780px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:28px 18px 56px}
+  h1,h2,.maru{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+  .brand{
+    display:inline-flex;align-items:center;gap:8px;min-height:36px;
+    padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;
+    background:color-mix(in srgb,var(--card) 78%,transparent);
+    color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;
+  }
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+  .brand:hover{border-color:var(--sun)}
+  h1{font-size:clamp(32px,6.4vw,50px);line-height:1.22;margin:18px 0 10px;font-weight:900}
+  h1 .hl{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--sun) 65%,transparent) 60%);padding:0 2px}
+  .lead{color:var(--muted);line-height:1.85;margin:0;max-width:38em;font-size:15.5px}
+  .lead strong{color:var(--ink)}
+
+  /* ---- scene ---- */
+  .scene{position:relative;height:118px;margin:10px 0 2px;overflow:hidden}
+  .sun-disc{position:absolute;top:6px;right:9%;width:44px;height:44px;border-radius:50%;
+    background:var(--sun);opacity:.9;box-shadow:0 0 0 10px color-mix(in srgb,var(--sun) 22%,transparent)}
+  .cloud{position:absolute;background:color-mix(in srgb,var(--card) 85%,transparent);border-radius:999px;height:16px}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+  .cloud::before{width:26px;height:26px;top:-13px;left:12px}
+  .cloud::after{width:18px;height:18px;top:-8px;right:10px}
+  .road{position:absolute;left:0;right:0;bottom:12px;height:7px;border-radius:4px;
+    background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 34%,transparent) 0 30px,transparent 30px 54px);
+    animation:road 1s linear infinite}
+  @keyframes road{to{background-position-x:-54px}}
+  .truck{position:absolute;bottom:16px;left:5%;width:150px;animation:bob .55s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0) rotate(-.6deg)}to{transform:translateY(-4px) rotate(.6deg)}}
+  .crate{position:absolute;bottom:20px;width:38px;animation:hop 1.5s ease-in-out infinite}
+  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px) rotate(5deg)}}
+
+  /* ---- cards & form ---- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;
+    padding:24px 22px;margin:18px 0;box-shadow:var(--shadow)}
+  .step{display:flex;align-items:center;gap:9px;font-weight:900;font-size:16.5px;margin:26px 0 12px}
+  .step:first-child{margin-top:0}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;flex:none;
+    border-radius:50%;background:var(--ink);color:var(--card);font-size:13px;font-weight:900}
+  .step .range-val{color:var(--accent);font-size:19px}
+  .hint{font-size:13px;color:var(--muted);line-height:1.7;margin:8px 0 0}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts button,.checks button{font-family:inherit;color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+  .opts button{border:2px solid var(--line);background:var(--chip);border-radius:999px;
+    padding:10px 16px;font-size:15px;font-weight:700;min-height:44px}
+  .opts button:hover{transform:translateY(-2px);border-color:var(--sun)}
+  .opts button.on{background:var(--chip-on);color:var(--card);border-color:var(--chip-on);transform:scale(1.04)}
+  .route{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+  .sub{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 6px}
+  select,input[type=date]{width:100%;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);
+    padding:12px;border:2px solid var(--line);border-radius:13px;background:var(--chip);min-height:50px}
+  select:focus,input[type=date]:focus{outline:3px solid color-mix(in srgb,var(--sun) 55%,transparent);border-color:var(--sun)}
+  .swap{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);
+    color:var(--ink);font-size:19px;cursor:pointer;margin-bottom:2px;transition:transform .25s,border-color .15s}
+  .swap:hover{border-color:var(--sun);transform:rotate(180deg)}
+  .dist{margin-top:12px;font-weight:900;color:var(--teal);font-size:15px}
+  input[type=range]{width:100%;accent-color:var(--accent);height:40px;cursor:pointer}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;margin-top:-4px}
+  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+  .checks button{border:2px solid var(--line);background:var(--chip);border-radius:15px;
+    padding:12px;font-size:15px;font-weight:700;text-align:left;min-height:56px;position:relative}
+  .checks button small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:3px}
+  .checks button:hover{transform:translateY(-2px);border-color:var(--sun)}
+  .checks button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));transform:scale(1.02)}
+  .checks button.on::after{content:"✓";position:absolute;top:8px;right:11px;color:var(--accent);font-weight:900}
+  .reveal{display:block;width:100%;border:0;cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;
+    font-weight:900;font-size:20px;color:var(--accent-ink);min-height:60px;
+    background:linear-gradient(90deg,var(--accent),#ff8a3d);border-radius:17px;padding:17px;margin:28px 0 2px;
+    box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 40%,transparent);transition:transform .15s}
+  .reveal:hover{transform:translateY(-2px) scale(1.008)}
+  .live-note{text-align:center;font-size:13px;color:var(--muted);margin:12px 0 0}
+
+  /* ---- result ---- */
+  .result-card{text-align:center;position:relative;overflow:hidden}
+  .who{font-weight:800;color:var(--muted);line-height:1.75;font-size:15px}
+  .rank{display:inline-block;background:var(--sun);color:#3a2a00;border-radius:999px;
+    padding:6px 16px;font-weight:900;font-size:14.5px;margin-top:12px}
+  .result{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(27px,7.8vw,54px);
+    font-weight:900;margin:12px 0 2px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .result small{font-size:.42em;color:var(--muted)}
+  .result-label{font-size:13px;color:var(--muted);font-weight:700;margin:0}
+  .save{font-size:17px;font-weight:900;color:var(--teal);margin:12px auto 4px;line-height:1.6;max-width:34em}
+  .meter{height:16px;background:var(--track);border-radius:999px;overflow:hidden;margin:16px 0 6px}
+  .meter i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--teal),var(--sun),var(--accent));
+    transition:width .9s cubic-bezier(.2,.9,.2,1)}
+  .meter-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}
+  .breakdown{text-align:left;margin:22px 0 4px}
+  .breakdown h3{margin:0 0 12px;font-size:16px}
+  .brow{display:grid;grid-template-columns:128px 1fr 96px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+  .brow .bar{height:12px;background:var(--track);border-radius:999px;overflow:hidden}
+  .brow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bar-a),var(--bar-b));
+    border-radius:999px;transition:width .7s}
+  .brow .amt{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+  .tips{text-align:left;margin:20px 0 4px}
+  .tips h3{margin:0 0 8px;font-size:16px}
+  .tips ul{line-height:1.9;padding-left:20px;margin:0;font-size:15px}
+  .cta{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+    background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:900;
+    border-radius:15px;padding:16px;margin:14px 0 0;font-size:16.5px;min-height:56px;transition:transform .15s}
+  .cta:hover{transform:translateY(-2px)}
+  .cta.sub{background:var(--teal)}
+  .line-box{text-align:left;border:2px solid color-mix(in srgb,var(--teal) 45%,var(--line));
+    background:color-mix(in srgb,var(--teal) 8%,var(--card));border-radius:18px;
+    padding:18px;margin:22px 0 4px}
+  .line-box h3{margin:0;font-size:16.5px;line-height:1.5}
+  .line-box p{margin:8px 0 0;color:var(--muted);line-height:1.8;font-size:14.5px}
+  .pr{display:inline-block;vertical-align:2px;margin-right:8px;padding:2px 8px;
+    border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);
+    font-size:11.5px;font-weight:900;letter-spacing:.08em}
+  .cta.line{background:var(--ink);color:var(--card)}
+  .share{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;
+    padding:11px 20px;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px;min-height:46px;margin-top:16px}
+  .share:hover{background:var(--chip)}
+  .note{font-size:13px;color:var(--muted);line-height:1.75}
+  .result-card .note{margin:16px 0 0}
+  .pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:scale(1);opacity:1}}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(560px) rotate(560deg);opacity:0}}
+
+  details.card{padding:6px 22px}
+  details summary{cursor:pointer;font-weight:900;font-size:15.5px;padding:16px 0;min-height:44px;
+    display:flex;align-items:center}
+  details .body{padding:0 0 18px;color:var(--muted);line-height:1.85;font-size:14px}
+  details .body ul{padding-left:20px;margin:6px 0}
+  footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.9;margin-top:26px}
+  footer a{color:var(--teal);font-weight:700;text-decoration:none;display:inline-block;padding:6px 4px}
+  footer a:hover{text-decoration:underline}
+
+  @media(max-width:560px){
+    .wrap{padding:20px 14px 48px}
+    .card{padding:20px 16px;border-radius:19px}
+    .route{grid-template-columns:1fr auto 1fr;gap:7px}
+    .swap{width:42px;height:42px}
+    .checks{grid-template-columns:1fr 1fr}
+    .brow{grid-template-columns:104px 1fr 84px;font-size:13px}
+    .truck{width:118px}
+    .crate{width:30px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .road,.truck,.crate,.pop,.confetti i{animation:none}
+    .meter i,.brow .bar i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="https://note.com/hikkoshi_go" target="_blank" rel="noopener"><span class="dot"></span>引越し費用の見張り番（note）</a>
+  <h1>あなたの引越し、<br><span class="hl">いくらかかる？</span></h1>
+  <p class="lead">県・日付・段ボールの数・大物家具・建物の条件まで入れると、<strong>概算レンジと内訳</strong>、そして<strong>「あと何円安くできるか」</strong>まで出ます。ざっくり相場じゃなく、あなたの条件で計算します。</p>
+
+  <div class="scene" aria-hidden="true">
+    <div class="sun-disc"></div>
+    <div class="cloud" style="top:16px;left:8%;width:74px"></div>
+    <div class="cloud" style="top:34px;left:52%;width:56px"></div>
+    <svg class="truck" viewBox="0 0 180 92" role="img" aria-label="">
+      <rect x="6" y="14" width="98" height="52" rx="7" fill="#ffffff" stroke="#17233b" stroke-width="4"/>
+      <rect x="20" y="27" width="30" height="26" rx="4" fill="#ffb703"/>
+      <rect x="56" y="27" width="30" height="26" rx="4" fill="#0b8f8c"/>
+      <path d="M104 66 V34 h26 l22 20 v12 z" fill="#ff5a2e" stroke="#17233b" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M112 40 h15 l13 12 h-28 z" fill="#dff1ff"/>
+      <circle cx="36" cy="72" r="12" fill="#17233b"/><circle cx="36" cy="72" r="5" fill="#fff"/>
+      <circle cx="86" cy="72" r="12" fill="#17233b"/><circle cx="86" cy="72" r="5" fill="#fff"/>
+      <circle cx="136" cy="72" r="12" fill="#17233b"/><circle cx="136" cy="72" r="5" fill="#fff"/>
+    </svg>
+    <svg class="crate" style="right:19%" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="4" y="8" width="40" height="36" rx="4" fill="#e8a558" stroke="#17233b" stroke-width="3.5"/>
+      <path d="M4 20h40M24 8v12" stroke="#17233b" stroke-width="3.5"/>
+    </svg>
+    <svg class="crate" style="right:7%;animation-delay:.4s" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="4" y="8" width="40" height="36" rx="4" fill="#f2c078" stroke="#17233b" stroke-width="3.5"/>
+      <path d="M4 20h40M24 8v12" stroke="#17233b" stroke-width="3.5"/>
+    </svg>
+    <div class="road"></div>
+  </div>
+
+  <section class="card" aria-label="条件入力">
+    <p class="step" id="step1"><span class="num">1</span>どこから、どこへ？</p>
+    <div class="route">
+      <div><p class="sub"><label for="fromPref">出発</label></p><select id="fromPref"></select></div>
+      <button class="swap" id="swap" type="button" aria-label="出発と到着を入れ替える">⇄</button>
+      <div><p class="sub"><label for="toPref">到着</label></p><select id="toPref"></select></div>
+    </div>
+    <div class="dist" id="distLabel" aria-live="polite"></div>
+
+    <p class="step"><span class="num">2</span><label for="moveDate">引越し希望日</label></p>
+    <input type="date" id="moveDate" value="2027-03-27">
+    <p class="hint" id="dateNote" aria-live="polite"></p>
+
+    <p class="step"><span class="num">3</span>何人分？間取りは？</p>
+    <div class="opts" data-key="household" role="group" aria-label="世帯と間取り">
+      <button type="button" data-v="1" class="on" aria-pressed="true">ひとり・1K</button>
+      <button type="button" data-v="1.4" aria-pressed="false">ひとり・1LDK</button>
+      <button type="button" data-v="2" aria-pressed="false">2人</button>
+      <button type="button" data-v="3" aria-pressed="false">3人</button>
+      <button type="button" data-v="4" aria-pressed="false">4人以上</button>
+    </div>
+
+    <p class="step"><span class="num">4</span><label for="boxes">段ボールはだいたい何箱？</label><span class="range-val" id="boxVal">20箱</span></p>
+    <input type="range" id="boxes" min="0" max="80" step="5" value="20" aria-describedby="boxScale">
+    <div class="scale" id="boxScale"><span>0箱（ほぼ家具だけ）</span><span>40箱</span><span>80箱</span></div>
+
+    <p class="step"><span class="num">5</span>大物家具・家電（あるもの全部）</p>
+    <div class="checks" id="bigItems" role="group" aria-label="大物家具・家電"></div>
+
+    <p class="step"><span class="num">6</span>建物の条件</p>
+    <div class="opts" data-key="building" role="group" aria-label="建物の条件">
+      <button type="button" data-v="0" class="on" aria-pressed="true">戸建て・1階</button>
+      <button type="button" data-v="8000" aria-pressed="false">マンション（エレベーターあり）</button>
+      <button type="button" data-v="18000" aria-pressed="false">3階以上・エレベーターなし</button>
+      <button type="button" data-v="25000" aria-pressed="false">階段が狭い・吊り上げが必要そう</button>
+    </div>
+
+    <p class="step"><span class="num">7</span>オプション</p>
+    <div class="checks" id="options" role="group" aria-label="オプション"></div>
+
+    <button class="reveal" id="reveal" type="button">結果を見る</button>
+    <p class="live-note">条件を変えると、下の結果もその場で再計算されます。</p>
+  </section>
+
+  <section class="card result-card" id="resultCard" aria-label="計算結果">
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="who" id="who"></div>
+    <span class="rank" id="rank">判定中…</span>
+    <p class="result-label" style="margin-top:14px">費用の概算レンジ</p>
+    <div class="result" id="result">—</div>
+    <div class="save" id="save"></div>
+    <div class="meter" role="img" aria-label="損しやすい度メーター"><i id="meterBar"></i></div>
+    <div class="meter-label"><span>お得ゾーン</span><span>損しやすい度</span><span>危険ゾーン</span></div>
+
+    <div class="breakdown">
+      <h3>内訳（中央値ベースの概算）</h3>
+      <div id="breakdown"></div>
+    </div>
+
+    <div class="tips">
+      <h3>あなたの条件での、安くするコツ</h3>
+      <ul id="tips"></ul>
+    </div>
+
+    <div class="line-box">
+      <h3><span class="pr">PR</span>新居のネット回線、申し込みはお早めに</h3>
+      <p>開通工事は引越しシーズンに混み合います。ドコモのスマホを使っている人は、セット割が効くドコモ光が候補になります。</p>
+      <a class="cta line" href="https://px.a8.net/svt/ejp?a8mat=4BIXKQ+G53376+50+554QK2&amp;a8sns=note" target="_blank" rel="nofollow sponsored noopener">とくとくBB×ドコモ光のお申込みはこちらから</a>
+    </div>
+
+    <div class="line-box">
+      <h3><span class="pr">PR</span>新生活の水、どうしますか</h3>
+      <p>天然水のウォーターサーバーは、新居の水回りを整える選択肢の一つです。料金やキャンペーンは公式で確認できます。</p>
+      <a class="cta line" href="https://px.a8.net/svt/ejp?a8mat=4BIYCW+5DHWDU+2NB4+5YJRM" target="_blank" rel="nofollow sponsored noopener">安心のウォーターサーバー（プレミアムウォーター）</a>
+      <img border="0" width="1" height="1" src="https://www15.a8.net/0.gif?a8mat=4BIYCW+5DHWDU+2NB4+5YJRM" alt="">
+    </div>
+
+    <div class="line-box">
+      <h3><span class="pr">PR</span>家具・家電はレンタルという手も</h3>
+      <p>短期間だけ必要な家具・家電は、買わずにレンタルする方が安く済むことがあります。</p>
+      <a class="cta line" href="https://px.a8.net/svt/ejp?a8mat=4BIYCW+5XQMYA+OE2+HVFKY" target="_blank" rel="nofollow sponsored noopener">家電・家具レンタル専門サイト「かして！どっとこむ」</a>
+      <img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIYCW+5XQMYA+OE2+HVFKY" alt="">
+    </div>
+
+    <a class="cta" href="https://note.com/hikkoshi_go/n/n7172510e1902" target="_blank" rel="noopener">3月の引越しがなぜ高いか、記事で読む</a>
+    <a class="cta sub" href="https://note.com/hikkoshi_go" target="_blank" rel="noopener">見積もり比較・新生活のコツ（note）</a>
+    <button class="share" id="share" type="button">結果をコピーしてシェア</button>
+    <p class="note">※県庁所在地間の距離などから計算した概算で、実際の料金を保証するものではありません。荷物量・建物の条件・オプションで大きく変わります。正確な金額は複数社の見積もりで確認してください。</p>
+  </section>
+
+  <details class="card">
+    <summary>計算の前提と、金額がぶれる理由</summary>
+    <div class="body">
+      <ul>
+        <li>距離は出発県・到着県の県庁所在地間の直線距離に、道路距離の目安として1.25倍をかけた概算です。同県内は約25kmとして計算します。</li>
+        <li>時期の割増は、3月20日〜4月5日を最繁忙期、3〜4月を繁忙期として上乗せしています。土日は平日より割高になる前提です。</li>
+        <li>大物家具・家電とオプションは、1点あたりの目安額を積み上げています。ピアノやエアコン脱着は専門作業になることが多く、業者で差が出やすい項目です。</li>
+        <li>表示レンジは中央値の約0.78〜1.28倍です。同じ条件でも、業者の空き状況・トラックの積み合わせ・交渉でこの範囲を外れることがあります。</li>
+        <li>「あと何円安くできるか」は、通常期の平日・オプションなしに寄せた場合との差です。日程を動かせない場合は、比較見積もりで詰めるのが現実的です。</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>
+    運営：<a href="https://note.com/hikkoshi_go" target="_blank" rel="noopener">引越し費用の見張り番</a><br>
+    引越しで数万円損しないための情報を発信しています。
+  </footer>
+</div>
+
+<script>
+// [県名, 緯度, 経度] 県庁所在地のおおよその位置
+var PREFS=[
+["北海道",43.06,141.35],["青森県",40.82,140.74],["岩手県",39.70,141.15],["宮城県",38.27,140.87],["秋田県",39.72,140.10],
+["山形県",38.24,140.36],["福島県",37.75,140.47],["茨城県",36.34,140.45],["栃木県",36.57,139.88],["群馬県",36.39,139.06],
+["埼玉県",35.86,139.65],["千葉県",35.61,140.12],["東京都",35.69,139.69],["神奈川県",35.45,139.64],["新潟県",37.90,139.06],
+["富山県",36.70,137.21],["石川県",36.59,136.63],["福井県",36.07,136.22],["山梨県",35.66,138.57],["長野県",36.65,138.18],
+["岐阜県",35.39,136.72],["静岡県",34.98,138.38],["愛知県",35.18,136.91],["三重県",34.73,136.51],["滋賀県",35.00,135.87],
+["京都府",35.02,135.76],["大阪府",34.69,135.50],["兵庫県",34.69,135.18],["奈良県",34.69,135.83],["和歌山県",34.23,135.17],
+["鳥取県",35.50,134.24],["島根県",35.47,133.05],["岡山県",34.66,133.93],["広島県",34.40,132.46],["山口県",34.19,131.47],
+["徳島県",34.07,134.56],["香川県",34.34,134.04],["愛媛県",33.84,132.77],["高知県",33.56,133.53],["福岡県",33.61,130.42],
+["佐賀県",33.25,130.30],["長崎県",32.74,129.87],["熊本県",32.79,130.74],["大分県",33.24,131.61],["宮崎県",31.91,131.42],
+["鹿児島県",31.56,130.56],["沖縄県",26.21,127.68]];
+var BIG=[
+ ["冷蔵庫（大型）",6000],["洗濯機",4000],["ベッド",6000],["ソファ",6000],
+ ["ダイニングテーブル",4000],["本棚・タンス",5000],["テレビ（大型）",3000],["自転車・バイク",8000],
+ ["ピアノ",30000],["エアコン脱着",15000]];
+var OPTS=[
+ ["梱包も全部おまかせ",25000],["不用品の処分",15000],["時間指定（午前）",10000],
+ ["新居のハウスクリーニング",20000],["ペットと一緒",5000]];
+
+var state={household:1,building:0,boxes:20,big:new Set([0,1,2]),opts:new Set()};
+function $(id){return document.getElementById(id);}
+function yen(n){return Math.round(n/1000)*1000;}
+function fmt(n){return n.toLocaleString('ja-JP')+'円';}
+
+function fillPrefs(sel,def){
+  PREFS.forEach(function(p,i){
+    var o=document.createElement('option');o.value=i;o.textContent=p[0];
+    if(p[0]===def)o.selected=true; sel.appendChild(o);
+  });
+}
+fillPrefs($('fromPref'),'福岡県'); fillPrefs($('toPref'),'東京都');
+
+function makeChecks(el,items,set){
+  items.forEach(function(item,i){
+    var b=document.createElement('button');
+    b.type='button';
+    b.innerHTML=item[0]+'<small>目安 +'+fmt(item[1])+'</small>';
+    var on=set.has(i);
+    if(on)b.classList.add('on');
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.addEventListener('click',function(){
+      if(set.has(i)){set.delete(i);}else{set.add(i);}
+      b.classList.toggle('on');
+      b.setAttribute('aria-pressed',set.has(i)?'true':'false');
+      render(false);
+    });
+    el.appendChild(b);
+  });
+}
+makeChecks($('bigItems'),BIG,state.big);
+makeChecks($('options'),OPTS,state.opts);
+
+function distanceKm(){
+  var a=PREFS[$('fromPref').value],b=PREFS[$('toPref').value];
+  if(a===b)return 25; // 同県内の目安
+  var R=6371,rad=function(d){return d*Math.PI/180;};
+  var h=Math.pow(Math.sin(rad(b[1]-a[1])/2),2)+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.pow(Math.sin(rad(b[2]-a[2])/2),2);
+  return Math.round(2*R*Math.asin(Math.sqrt(h))*1.25); // 道路距離の概算係数
+}
+function dateInfo(){
+  var v=$('moveDate').value;
+  if(!v)return{label:'日付未定',season:1.15,day:1,peak:false,busy:false,weekend:false};
+  var d=new Date(v+'T00:00:00'),m=d.getMonth()+1,day=d.getDate(),wd=d.getDay();
+  var weekend=(wd===0||wd===6);
+  var peak=(m===3&&day>=20)||(m===4&&day<=5);
+  var busy=(m===3||m===4);
+  var season=peak?1.55:busy?1.35:(m===2&&day>=20?1.15:1);
+  var wdName=['日','月','火','水','木','金','土'][wd];
+  return{label:m+'月'+day+'日（'+wdName+'）',season:season,day:weekend?1:0.92,peak:peak,busy:busy,weekend:weekend};
+}
+function calc(){
+  var km=distanceKm(),di=dateInfo();
+  var householdBase=26000*state.household;
+  var distanceFee=Math.min(km,1500)*55*(0.7+state.household*0.25);
+  var boxFee=state.boxes*450;
+  var bigFee=0; state.big.forEach(function(i){bigFee+=BIG[i][1];});
+  var optFee=0; state.opts.forEach(function(i){optFee+=OPTS[i][1];});
+  var subtotal=householdBase+distanceFee+boxFee+bigFee+state.building;
+  var seasonFee=subtotal*(di.season*di.day-1);
+  var mid=subtotal+seasonFee+optFee;
+  var ideal=subtotal*0.92; // 通常期・平日・オプションなしに寄せた場合
+  var parts=[['基本料金',householdBase],['距離（約'+km.toLocaleString()+'km）',distanceFee],
+    ['段ボール'+state.boxes+'箱分',boxFee],['大物家具・家電',bigFee],
+    ['建物条件',state.building],['時期・曜日の割増',Math.max(0,seasonFee)],['オプション',optFee]]
+    .filter(function(p){return p[1]>0;});
+  return{km:km,di:di,mid:mid,lo:yen(mid*0.78),hi:yen(mid*1.28),
+    save:Math.max(0,yen(mid-ideal)),parts:parts};
+}
+function dangerScore(c){
+  var s=15;
+  if(c.di.peak)s+=42; else if(c.di.busy)s+=30;
+  if(c.di.weekend)s+=14;
+  if(state.boxes>=50)s+=10;
+  if(state.big.size>=5)s+=10;
+  if(c.km>=800)s+=9;
+  return Math.min(98,s);
+}
+function rankOf(s){
+  if(s>=80)return'損しやすい度 MAX級';
+  if(s>=60)return'割高ゾーンに入ってます';
+  if(s>=40)return'ふつう。まだ下げられます';
+  return'お得ムーブができてます';
+}
+var shown={lo:0,hi:0},shareText='';
+var reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el,from,to){
+  if(reduceMotion||from===to){el.textContent=fmt(to);return;}
+  var t0=performance.now(),dur=750;
+  function tick(t){
+    var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(yen(from+(to-from)*e));
+    if(p<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function render(celebrate){
+  var c=calc(),score=dangerScore(c);
+  var from=PREFS[$('fromPref').value][0],to=PREFS[$('toPref').value][0];
+  $('distLabel').textContent=from===to
+    ? from+'内の引越し（目安 約25km）'
+    : from+' → '+to+'　約'+c.km.toLocaleString()+'km';
+  $('dateNote').textContent=c.di.peak
+    ? c.di.label+'は年間で最も混む時期です。予約も料金も厳しくなります。'
+    : c.di.busy ? c.di.label+'は繁忙期です。早めの見積もりが安心です。'
+    : c.di.label+'は通常期です。交渉の余地が大きい時期です。';
+  $('who').textContent=from+' → '+to+'｜'+c.di.label+'｜段ボール'+state.boxes+'箱｜大物'+state.big.size+'点';
+  $('result').innerHTML='<span id="lo"></span> <small>〜</small> <span id="hi"></span>';
+  countUp($('lo'),shown.lo,c.lo); countUp($('hi'),shown.hi,c.hi);
+  shown={lo:c.lo,hi:c.hi};
+  $('rank').textContent=rankOf(score);
+  $('save').textContent=c.save>0
+    ?'条件をずらすと、あと約'+fmt(c.save)+' 安くできる可能性があります'
+    :'かなりお得な条件です。このまま比較見積もりで詰めましょう';
+  $('meterBar').style.width=score+'%';
+  var max=0; c.parts.forEach(function(p){if(p[1]>max)max=p[1];});
+  $('breakdown').innerHTML=c.parts.map(function(p){
+    return '<div class="brow"><span>'+p[0]+'</span><span class="bar"><i style="width:'+Math.round(p[1]/max*100)+'%"></i></span><span class="amt">'+fmt(yen(p[1]))+'</span></div>';
+  }).join('');
+  var tips=[];
+  if(c.di.peak)tips.push('この日程は最繁忙期です。1〜2週間ずらすだけで数万円変わることがあります。');
+  else if(c.di.busy)tips.push('繁忙期なので、見積もりは2か月前から。遅いほど選択肢が減ります。');
+  if(c.di.weekend)tips.push('土日は割高になりやすいので、平日に寄せると交渉しやすくなります。');
+  if(state.boxes>=40)tips.push('段ボールが多いとトラックが大きくなります。服や本を先に減らすと効きます。');
+  if(state.big.has(8))tips.push('ピアノは専門業者扱いになることが多いので、見積もり時に必ず伝えてください。');
+  if(state.big.has(9))tips.push('エアコン脱着は業者によって料金差が大きいので、内訳で確認しましょう。');
+  tips.push('1社だけでは相場が分かりません。最低3社の比較で数万円差が出ることがあります。');
+  tips.push('新居のネット回線は工事待ちが発生しやすいので、引越し日が決まったら早めに申し込みましょう。');
+  $('tips').innerHTML=tips.map(function(t){return '<li>'+t+'</li>';}).join('');
+  shareText=from+'→'+to+'の引越し費用の概算は '+fmt(c.lo)+'〜'+fmt(c.hi)+' でした。'+rankOf(score)+' #引越し費用シミュレーター';
+  if(celebrate){
+    var card=$('resultCard');
+    card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+    if(!reduceMotion){
+      var box=$('confetti'); box.innerHTML='';
+      var colors=['#ff5a2e','#ffb703','#0b8f8c','#ef476f','#118ab2'];
+      for(var i=0;i<36;i++){
+        var p=document.createElement('i');
+        p.style.left=(Math.random()*100)+'%';
+        p.style.background=colors[i%colors.length];
+        p.style.animationDelay=(Math.random()*0.35)+'s';
+        box.appendChild(p);
+      }
+    }
+    card.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
+  }
+}
+document.querySelectorAll('.opts').forEach(function(group){
+  group.addEventListener('click',function(e){
+    var btn=e.target.closest('button'); if(!btn)return;
+    group.querySelectorAll('button').forEach(function(b){
+      b.classList.remove('on'); b.setAttribute('aria-pressed','false');
+    });
+    btn.classList.add('on'); btn.setAttribute('aria-pressed','true');
+    state[group.dataset.key]=parseFloat(btn.dataset.v);
+    render(false);
+  });
+});
+['fromPref','toPref','moveDate'].forEach(function(id){
+  $(id).addEventListener('change',function(){render(false);});
+});
+$('swap').addEventListener('click',function(){
+  var a=$('fromPref').value;
+  $('fromPref').value=$('toPref').value;
+  $('toPref').value=a;
+  render(false);
+});
+$('boxes').addEventListener('input',function(e){
+  state.boxes=parseInt(e.target.value,10);
+  $('boxVal').textContent=state.boxes+'箱';
+  render(false);
+});
+$('reveal').addEventListener('click',function(){render(true);});
+$('share').addEventListener('click',function(e){
+  var btn=e.target;
+  function done(){btn.textContent='コピーしました ✓';}
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=shareText; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy');done();}
+    catch(_){btn.textContent=shareText;}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(shareText).then(done,fallback);
+  }else{fallback();}
+  setTimeout(function(){btn.textContent='結果をコピーしてシェア';},2400);
+});
+render(false);
+</script>
+</body>
+</html>
